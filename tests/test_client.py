@@ -10,7 +10,11 @@ import msgpack
 import pytest
 
 from pynats import NATSClient
-from pynats.exceptions import NATSInvalidSchemeError, NATSReadSocketError
+from pynats.exceptions import (
+    NATSInvalidSchemeError,
+    NATSReadSocketError,
+    NATSUnexpectedResponse,
+)
 
 
 @pytest.fixture
@@ -133,6 +137,14 @@ def test_invalid_scheme():
 
     with pytest.raises(NATSInvalidSchemeError):
         client.connect()
+
+
+def test_server_error_text(fake_server):
+    port = fake_server(lambda conn: conn.sendall(b"-ERR 'Authorization Violation'\r\n"))
+
+    with NATSClient(f"nats://127.0.0.1:{port}", socket_timeout=2) as client:
+        with pytest.raises(NATSUnexpectedResponse, match="Authorization Violation"):
+            client.wait()
 
 
 def test_subscribe_unsubscribe(nats_plain_url):
