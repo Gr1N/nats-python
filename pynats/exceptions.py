@@ -15,15 +15,15 @@ class NATSError(Exception):
 
 
 class NATSUnexpectedResponse(NATSError):
-    def __init__(self, line: bytes, *args, **kwargs) -> None:
+    def __init__(self, line: bytes) -> None:
         self.line = line
-        super().__init__()
+        super().__init__(line)
 
 
 class NATSInvalidResponse(NATSError):
-    def __init__(self, line: bytes, *args, **kwargs) -> None:
+    def __init__(self, line: bytes) -> None:
         self.line = line
-        super().__init__()
+        super().__init__(line)
 
 
 class NATSConnectionError(NATSError):
