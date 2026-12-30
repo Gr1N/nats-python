@@ -55,6 +55,8 @@ COMMANDS = {
 
 INBOX_PREFIX = bytearray(b"_INBOX.")
 
+DEFAULT_PORT = 4222
+
 
 @dataclass
 class NATSSubscription:
@@ -83,7 +85,7 @@ class NATSMessage:
 @dataclass
 class NATSConnOptions:
     hostname: Optional[str]
-    port: Optional[int]
+    port: int
     username: Optional[str]
     password: Optional[str]
     scheme: str
@@ -129,7 +131,7 @@ class NATSClient:
         parsed = urlparse(url)
         self._conn_options = NATSConnOptions(
             hostname=parsed.hostname,
-            port=parsed.port,
+            port=parsed.port or DEFAULT_PORT,
             username=parsed.username,
             password=parsed.password,
             scheme=parsed.scheme,
@@ -162,14 +164,14 @@ class NATSClient:
         self.close()
 
     def connect(self) -> None:
-        sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM)
+        sock = socket.create_connection(
+            (self._conn_options.hostname, self._conn_options.port),
+            timeout=self._socket_options["timeout"],
+        )
 
         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         if self._socket_options["keepalive"]:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-
-        sock.settimeout(self._socket_options["timeout"])
-        sock.connect((self._conn_options.hostname, self._conn_options.port))
 
         self._socket_file = sock.makefile("rb")
         self._socket = sock

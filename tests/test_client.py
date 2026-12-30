@@ -70,6 +70,20 @@ def test_connect_and_close_using_context_manager(nats_plain_url):
         client.ping()
 
 
+def test_connect_ipv6(fake_server):
+    port = fake_server(lambda conn: None, host="::1", family=socket.AF_INET6)
+
+    with NATSClient(f"nats://[::1]:{port}", socket_timeout=2) as client:
+        assert client._socket.family == socket.AF_INET6
+
+
+@pytest.mark.parametrize(
+    "url,port", [("nats://127.0.0.1", 4222), ("nats://127.0.0.1:4223", 4223)]
+)
+def test_default_port(url, port):
+    assert NATSClient(url)._conn_options.port == port
+
+
 def test_connect_timeout():
     client = NATSClient("nats://127.0.0.1:4223", socket_timeout=2)
 
