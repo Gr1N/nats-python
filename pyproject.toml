@@ -1,6 +1,6 @@
 [tool.black]
 line-length = 88
-target-version = ["py36", "py37", "py38"]
+target-version = ["py310", "py311", "py312", "py313", "py314"]
 include = '\.pyi?$'
 exclude = '''
 /(
@@ -48,9 +48,7 @@ classifiers = [
 ]
 
 [tool.poetry.dependencies]
-python = "^3.6"
-
-dataclasses = { version = ">=0.6.0", python = "~3.6" }
+python = "^3.10"
 
 [tool.poetry.dev-dependencies]
 black = { version = ">=18.9b0", allow-prereleases = true }

@@ -1,5 +1,7 @@
 import os
 import socket
+import subprocess
+import sys
 import threading
 import time
 
@@ -18,6 +20,11 @@ def nats_plain_url():
 @pytest.fixture
 def nats_tls_url():
     return os.environ.get("NATS_TLS_URL", "tls://127.0.0.1:4224")
+
+
+def test_import_without_pkg_resources():
+    code = "import sys, pynats; assert 'pkg_resources' not in sys.modules"
+    subprocess.run([sys.executable, "-W", "error", "-c", code], check=True)
 
 
 def test_connect_and_close(nats_plain_url):
