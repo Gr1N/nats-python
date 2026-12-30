@@ -38,7 +38,7 @@ By default `connect`, `wait` and `request` block until the server responds. Pass
 
 ## Contributing
 
-To work on the `nats-python` codebase, you'll want to clone the project locally and install the required dependencies via [poetry](https://poetry.eustace.io):
+To work on the `nats-python` codebase, you'll want to clone the project locally and install the required dependencies via [poetry](https://python-poetry.org):
 
 ```sh
 $ git clone git@github.com:Gr1N/nats-python.git

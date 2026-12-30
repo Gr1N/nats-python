@@ -2,25 +2,26 @@ name: default
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        python-version: [3.6, 3.7, 3.8, 3.9]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
       fail-fast: true
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-python@v2
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: Gr1N/setup-poetry@v4
-        with:
-          poetry-version: 1.1.5
-      - uses: actions/cache@v2
+      - uses: Gr1N/setup-poetry@v10
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/pypoetry/virtualenvs
           key: ${{ runner.os }}-${{ matrix.python-version }}-poetry-${{ hashFiles('pyproject.toml') }}
@@ -28,12 +29,13 @@ jobs:
             ${{ runner.os }}-${{ matrix.python-version }}-poetry-
       - run: make install-deps
       - run: make lint
-        if: matrix.python-version == 3.9
-      - run: docker-compose up -d && sleep 10
+        if: matrix.python-version == '3.14'
+      - run: docker compose up -d && sleep 10
       - run: make test
-      - run: docker-compose down
+      - run: docker compose down
         if: always()
-      - run: make codecov
-        if: matrix.python-version == 3.9
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - uses: codecov/codecov-action@v7
+        if: matrix.python-version == '3.14'
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml

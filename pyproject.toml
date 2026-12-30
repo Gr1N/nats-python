@@ -50,12 +50,11 @@ classifiers = [
 [tool.poetry.dependencies]
 python = "^3.10"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 black = { version = ">=18.9b0", allow-prereleases = true }
-codecov = ">=2.0.15"
 flake8 = ">=3.6.0"
 flake8-bugbear = ">=18.8.0"
-isort = { version = ">=4.3.5", extras = ["pyproject"] }
+isort = ">=5.0.0"
 msgpack = ">=0.6.0"
 mypy = ">=0.650"
 pytest = ">=4.1.0"

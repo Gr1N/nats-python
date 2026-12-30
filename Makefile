@@ -1,8 +1,8 @@
-POETRY ?= $(HOME)/.poetry/bin/poetry
+POETRY ?= poetry
 
 .PHONY: install-poetry
 install-poetry:
-	@curl -sSL https://raw.githubusercontent.com/sdispater/poetry/master/get-poetry.py | python
+	@curl -sSL https://install.python-poetry.org | python3 -
 
 .PHONY: install-deps
 install-deps:
@@ -44,12 +44,8 @@ lint: lint-black lint-flake8 lint-isort lint-mypy
 
 .PHONY: test
 test:
-	@$(POETRY) run pytest --cov-report term --cov-report html --cov=pynats -vv
+	@$(POETRY) run pytest --cov-report term --cov-report html --cov-report xml --cov=pynats -vv
 
-.PHONY: codecov
-codecov:
-	@$(POETRY) run codecov --token=$(CODECOV_TOKEN)
-
-.PHONY: publish
-publish:
-	@$(POETRY) publish --username=$(PYPI_USERNAME) --password=$(PYPI_PASSWORD) --build
+.PHONY: build
+build:
+	@$(POETRY) build

@@ -2,7 +2,13 @@
 
 ## 0.9.0 (20XX-XX-XX)
 
-- Added Python 3.9.* support
+- Fixed import with recent versions of setuptools by replacing `pkg_resources` with `importlib.metadata`, #30
+- Fixed `request` when other subscriptions receive messages before the reply, #32 by @Mirochill
+- Fixed `close` and `reconnect` when the server has already dropped the connection, #28
+- Fixed connection to IPv6 addresses and to URLs without a port
+- Fixed duplicate inbox identifiers
+- Added server response to error messages; exported `NATSReadSocketError`
+- Added Python 3.10 - 3.15 support, dropped Python 3.6 - 3.9
 
 ## 0.8.0 (2020-06-21)
 

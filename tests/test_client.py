@@ -290,8 +290,8 @@ def test_graceful_shutdown(nats_plain_url):
             client.wait()
         except NATSReadSocketError:
             assert True
-        except Exception:
-            raise AssertionError("unexpected Exception raised")
+        except Exception as e:
+            raise AssertionError("unexpected Exception raised") from e
 
     client = NATSClient(nats_plain_url)
     connected_event = threading.Event()
