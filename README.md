@@ -19,10 +19,8 @@ $ pip install nats-python
 ```python
 from pynats import NATSClient
 
-with NATSClient() as client:
-    # Connect
-    client.connect()
-
+# Connects on enter and closes the connection on exit
+with NATSClient("nats://127.0.0.1:4222", socket_timeout=2) as client:
     # Subscribe
     def callback(msg):
         print(f"Received a message with subject {msg.subject}: {msg}")
@@ -35,6 +33,8 @@ with NATSClient() as client:
     # wait for 1 message
     client.wait(count=1)
 ```
+
+By default `connect`, `wait` and `request` block until the server responds. Pass `socket_timeout` (in seconds) to get a `socket.timeout` exception when nothing is received in time.
 
 ## Contributing
 
