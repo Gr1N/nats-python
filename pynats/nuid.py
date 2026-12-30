@@ -53,7 +53,7 @@ class NUID:
         def _next():
             nonlocal _seq
             a = DIGITS[int(_seq) % BASE]
-            _seq /= BASE
+            _seq //= BASE
             return a
 
         suffix = bytearray(_next() for i in range(SEQ_LENGTH))
