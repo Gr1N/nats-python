@@ -1,6 +1,6 @@
 # Changelog for nats-python
 
-## 0.9.0 (20XX-XX-XX)
+## 0.9.0 (2026-12-31)
 
 - Fixed import with recent versions of setuptools by replacing `pkg_resources` with `importlib.metadata`, #30
 - Fixed `request` when other subscriptions receive messages before the reply, #32 by @Mirochill
