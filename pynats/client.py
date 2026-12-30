@@ -224,7 +224,12 @@ class NATSClient:
         self._socket_file = self._socket.makefile("rb")
 
     def close(self) -> None:
-        self._socket.shutdown(socket.SHUT_RDWR)
+        try:
+            self._socket.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            # the server has already dropped the connection
+            pass
+
         self._socket_file.close()
         self._socket.close()
 

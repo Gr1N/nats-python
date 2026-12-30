@@ -1,5 +1,6 @@
 import os
 import socket
+import struct
 import subprocess
 import sys
 import threading
@@ -20,6 +21,35 @@ def nats_plain_url():
 @pytest.fixture
 def nats_tls_url():
     return os.environ.get("NATS_TLS_URL", "tls://127.0.0.1:4224")
+
+
+@pytest.fixture
+def fake_server():
+    """Accept connections, greet them, and pass each one to a handler."""
+    servers = []
+
+    def start(handler, host="127.0.0.1", family=socket.AF_INET):
+        server = socket.create_server((host, 0), family=family)
+        servers.append(server)
+
+        def worker():
+            while True:
+                try:
+                    conn, _ = server.accept()
+                except OSError:
+                    return
+                with conn:
+                    conn.sendall(b"INFO {}\r\n")
+                    conn.recv(4096)  # CONNECT
+                    handler(conn)
+
+        threading.Thread(target=worker, daemon=True).start()
+        return server.getsockname()[1]
+
+    yield start
+
+    for server in servers:
+        server.close()
 
 
 def test_import_without_pkg_resources():
@@ -55,6 +85,23 @@ def test_reconnect(nats_plain_url):
 
     client.reconnect()
     client.ping()
+
+    client.close()
+
+
+def test_close_and_reconnect_after_server_disconnect(fake_server):
+    def reset(conn):
+        # close with RST, so that the client socket becomes "not connected"
+        conn.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+
+    client = NATSClient(f"nats://127.0.0.1:{fake_server(reset)}", socket_timeout=2)
+    client.connect()
+    with pytest.raises(ConnectionResetError):
+        client.wait()
+
+    client.reconnect()
+    with pytest.raises(ConnectionResetError):
+        client.wait()
 
     client.close()
 
