@@ -125,7 +125,7 @@ class NATSClient:
         tls_client_key: Optional[str] = None,
         tls_hostname: Optional[str] = None,
         tls_verify: bool = False,
-        socket_timeout: float = None,
+        socket_timeout: Optional[float] = None,
         socket_keepalive: bool = False,
     ) -> None:
         parsed = urlparse(url)
@@ -354,7 +354,7 @@ class NATSClient:
 
         return command, result
 
-    def _readline(self, *, size: int = None) -> bytes:
+    def _readline(self, *, size: Optional[int] = None) -> bytes:
         read = io.BytesIO()
 
         while True:
