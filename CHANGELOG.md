@@ -1,5 +1,7 @@
 # Changelog for nats-python
 
+## 0.10.0 (20XX-XX-XX)
+
 ## 0.9.0 (2026-12-31)
 
 - Fixed import with recent versions of setuptools by replacing `pkg_resources` with `importlib.metadata`, #30
